@@ -20,9 +20,8 @@ recogen y elige la zona de destino, que tiene precio fijo.
    - SQL Editor → New query → pegar todo `supabase/schema.sql` → Run.
    - Authentication → Sign In / Providers → Email: **desactivar "Confirm email"**
      (el usuario es el número de celular; no se envían correos).
-   - Settings → API: copiar **Project URL** y la clave **anon public** en `web/config.js`.
-2. **Publicar** la carpeta `web/` en Netlify (gratis), conectado a este repositorio, con
-   "Publish directory" = `web` y sin comando de build.
+   - Settings → API: copiar **Project URL** y la clave **anon public** en `docs/config.js`.
+2. **Publicar**: GitHub Pages sirve la carpeta `docs/` de la rama `main`
 3. Abrir la app, registrarse como cliente con tu celular y luego, en Supabase → SQL Editor, ejecutar:
    `update public.perfiles set rol = 'admin', activo = true where telefono = 'TU_CELULAR';`
 4. En la app (pestaña Ajustes) poner el número Nequi, el titular y el nombre de la app.
@@ -30,7 +29,7 @@ recogen y elige la zona de destino, que tiene precio fijo.
 
 ## Estructura
 
-- `web/` página estática (HTML, CSS, JS sin compilación). Usa `@supabase/supabase-js` desde CDN.
+- `docs/` página estática (HTML, CSS, JS sin compilación). Usa `@supabase/supabase-js` desde CDN.
 - `supabase/schema.sql` tablas, reglas de seguridad (RLS) y funciones de la app.
 
 ## Límites del piloto
