@@ -17,7 +17,7 @@ recogen y elige la zona de destino, que tiene precio fijo.
 ## Puesta en marcha (una sola vez)
 
 1. **Supabase** (base de datos gratis): crear proyecto en supabase.com.
-   - SQL Editor → New query → pegar todo `supabase/schema.sql` → Run.
+   - SQL Editor → New query → pegar todo `supabase/schema.sql` → Run. Luego, en otra consulta, `supabase/mejoras-1.sql` → Run.
    - Authentication → Sign In / Providers → Email: **desactivar "Confirm email"**
      (el usuario es el número de celular; no se envían correos).
    - Settings → API: copiar **Project URL** y la clave **anon public** en `docs/config.js`.
