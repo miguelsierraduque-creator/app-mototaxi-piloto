@@ -177,3 +177,7 @@ a.btn { border-radius: 14px; }
 .chat-form button { flex: none; }
 .estado-pago { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #fde3e5; font-weight: 700; font-size: .95rem; }
 .estado-pago.ok { background: var(--verde-claro); color: var(--verde); }
+.pestanas { flex-wrap: wrap; overflow: visible; }
+.pestanas button { color: var(--tinta); flex: 1 1 auto; }
+.pestanas button.activa { color: #fff; }
+button { color: inherit; -webkit-tap-highlight-color: transparent; }

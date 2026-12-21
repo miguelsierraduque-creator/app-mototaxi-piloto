@@ -568,7 +568,7 @@ function adminCarreras() {
       ${comentarios.length ? `<h3>Comentarios y calificaciones bajas</h3>${comentarios.map((c) => `
         <div class="tarjeta"><span class="estrellas">${'★'.repeat(c.calificacion || 0)}</span> <strong>${esc(c.conductor?.nombre || '')}</strong> <span class="muted">· ${hora(c.creada)} · ${esc(c.cliente?.nombre)}</span>${c.comentario ? `<p>“${esc(c.comentario)}”</p>` : ''}</div>`).join('')}` : ''}
       <h3>Últimos 7 días</h3>
-      <div class="tarjeta scroll"><table><tr><th>Carrera</th><th>Conductor</th><th class="num">Valor</th><th>Estado</th></tr>${lista.map(fila).join('')}</table></div>`;
+      ${lista.length ? `<div class="tarjeta scroll"><table><tr><th>Carrera</th><th>Conductor</th><th class="num">Valor</th><th>Estado</th></tr>${lista.map(fila).join('')}</table></div>` : '<p class="muted">Todavía no hay carreras. Invita conductores y clientes desde las pestañas Conductores y Ajustes.</p>'}`;
     $panel().querySelectorAll('[data-confirmar]').forEach((b) => (b.onclick = async () => {
       if (!confirm('¿Ya viste el dinero en tu Nequi?')) return;
       const { error } = await sb.from('carreras').update({ pago_confirmado: true }).eq('id', Number(b.dataset.confirmar));
