@@ -544,6 +544,7 @@ function adminCarreras() {
     nuevosPagos.forEach((c) => st.pagosVistos.add(c.id));
     if (!primera && nuevosPagos.length) { bip(1); avisarEnTitulo('Pago Nequi por confirmar'); }
     const activas = lista.filter((c) => ['buscando', 'aceptada', 'en_camino'].includes(c.estado));
+    const devolver = lista.filter((c) => c.metodo === 'nequi' && c.estado === 'cancelada' && (c.cliente_dice_pago || c.pago_confirmado));
     const hoy = new Date().toDateString();
     const term = lista.filter((c) => c.estado === 'terminada' && new Date(c.creada).toDateString() === hoy);
     const comentarios = lista.filter((c) => c.comentario || (c.calificacion && c.calificacion <= 3)).slice(0, 10);
@@ -563,6 +564,10 @@ function adminCarreras() {
         <div class="tarjeta ${c.cliente_dice_pago ? 'destacada' : ''}"><div class="fila"><span><strong>${esc(c.cliente?.nombre)}</strong><br><span class="muted">${esc(c.cliente?.telefono)}</span></span><strong class="num precio" style="flex:none">${pesos(c.precio)}</strong></div>
         <span class="muted">${hora(c.creada)} · ${ESTADOS[c.estado]} · ${c.cliente_dice_pago ? '<b>El cliente dice que ya pagó</b>' : 'El cliente aún no marca pago'}</span>
         <button class="btn" data-confirmar="${c.id}">Confirmar: recibí ${pesos(c.precio)} en Nequi</button></div>`).join('') : '<p class="muted">Ninguno pendiente.</p>'}
+      ${devolver.length ? `<h3>Pagos de carreras canceladas (${devolver.length})</h3>${devolver.map((c) => `
+        <div class="tarjeta destacada"><div class="fila"><span><strong>${esc(c.cliente?.nombre)}</strong><br><span class="muted">${esc(c.cliente?.telefono)} · ${hora(c.creada)}</span></span><strong class="num precio" style="flex:none">${pesos(c.precio)}</strong></div>
+        <p class="muted">La carrera se canceló pero el cliente marcó que pagó por Nequi. Si te llegó el dinero, devuélveselo.</p>
+        <button class="btn sec" data-devuelto="${c.id}">Ya lo devolví o no llegó</button></div>`).join('')}` : ''}
       <h3>Activas ${activas.length ? `(${activas.length})` : ''}</h3>
       ${activas.length ? `<div class="tarjeta scroll"><table>${activas.map(fila).join('')}</table></div>` : '<p class="muted">No hay carreras activas.</p>'}
       ${comentarios.length ? `<h3>Comentarios y calificaciones bajas</h3>${comentarios.map((c) => `
@@ -573,6 +578,10 @@ function adminCarreras() {
       if (!confirm('¿Ya viste el dinero en tu Nequi?')) return;
       const { error } = await sb.from('carreras').update({ pago_confirmado: true }).eq('id', Number(b.dataset.confirmar));
       if (error) aviso(errorTexto(error), true); else { aviso('Pago confirmado'); adminCarreras(); }
+    }));
+    $panel().querySelectorAll('[data-devuelto]').forEach((b) => (b.onclick = async () => {
+      const { error } = await sb.from('carreras').update({ cliente_dice_pago: false, pago_confirmado: false }).eq('id', Number(b.dataset.devuelto));
+      if (error) aviso(errorTexto(error), true); else { aviso('Listo'); adminCarreras(); }
     }));
     $panel().querySelectorAll('[data-cancelar]').forEach((b) => (b.onclick = async () => {
       if (!confirm('¿Cancelar esta carrera?')) return;
