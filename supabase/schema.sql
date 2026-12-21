@@ -226,6 +226,13 @@ create policy liq_leer on public.liquidaciones for select to authenticated using
 drop policy if exists liq_admin on public.liquidaciones;
 create policy liq_admin on public.liquidaciones for insert to authenticated with check (es_admin());
 
+-- Acceso por la API (necesario si el proyecto no da acceso automático a tablas nuevas).
+-- Lo que cada usuario puede ver o cambiar lo limitan las reglas RLS de arriba.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.es_admin, public.es_conductor_activo to authenticated;
+
 -- Funciones: solo usuarios con sesión.
 revoke execute on function public.pedir_carrera, public.aceptar_carrera, public.avanzar_carrera,
   public.marcar_pagado_nequi, public.poner_en_linea from anon, public;
