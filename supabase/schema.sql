@@ -5,7 +5,7 @@
 
 create table if not exists public.ajustes (
   id int primary key default 1 check (id = 1),
-  nombre_app text not null default 'MotoPiloto',
+  nombre_app text not null default 'Motorratón Santa Elena',
   nequi_numero text not null default '',
   nequi_titular text not null default '',
   comision_pct int not null default 20 check (comision_pct between 0 and 100)

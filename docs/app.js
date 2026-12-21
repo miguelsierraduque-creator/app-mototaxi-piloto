@@ -63,8 +63,8 @@ async function cargarBase() {
   ]);
   if (p.error) { aviso('No se pudo cargar tu perfil', true); return vistaEntrar(); }
   st.perfil = p.data; st.ajustes = a.data; st.zonas = z.data || [];
-  const nombre = st.ajustes?.nombre_app || 'MotoPiloto';
-  document.getElementById('titulo-app').textContent = nombre; document.title = nombre;
+  const n = st.ajustes?.nombre_app;
+  document.title = n && n !== 'MotoPiloto' ? n : 'Motorratón Santa Elena';
   document.getElementById('btn-salir').hidden = false;
   if (st.perfil.rol === 'admin') return vistaAdmin();
   if (st.perfil.rol === 'conductor') return vistaConductor();
@@ -75,7 +75,18 @@ async function cargarBase() {
 function vistaEntrar(modo = 'entrar') {
   const reg = modo === 'registro';
   $app.innerHTML = `
-    <div class="tarjeta">
+    <section class="portada">
+      <img src="logo.svg" alt="Ratón en moto, logo de Motorratón" width="220" height="220">
+      <h1>Motorratón</h1>
+      <span class="lugar">Santa Elena</span>
+      <p>Pide tu moto y llega rápido a donde vayas en el pueblo y las veredas.</p>
+    </section>
+    <div class="ventajas">
+      <div><b>Rápido</b>conductores cerca</div>
+      <div><b>Precio fijo</b>sin sorpresas</div>
+      <div><b>Efectivo</b>o Nequi</div>
+    </div>
+    <div class="tarjeta destacada">
       <h2>${reg ? 'Crear cuenta' : 'Entrar'}</h2>
       <form id="f">
         ${reg ? `<label>Tu nombre</label><input name="nombre" required maxlength="60" autocomplete="name">` : ''}
@@ -135,8 +146,8 @@ function pintarFormularioCliente(historial) {
   const zonas = st.zonas.filter((z) => z.activa);
   $app.innerHTML = `
     <h2>Hola, ${esc(st.perfil.nombre.split(' ')[0])}. ¿A dónde vas?</h2>
-    <form id="f" class="tarjeta">
-      <label>¿Dónde te recogemos?</label>
+    <form id="f" class="tarjeta destacada">
+      <label style="margin-top:0">¿Dónde te recogemos?</label>
       <textarea name="recogida" required maxlength="200" placeholder="Ej: frente a la iglesia, casa de rejas verdes"></textarea>
       <label>¿A dónde vas?</label>
       <select name="zona" required>${zonas.map((z) => `<option value="${z.id}">${esc(z.nombre)} · ${pesos(z.precio)}</option>`).join('')}</select>
@@ -147,8 +158,8 @@ function pintarFormularioCliente(historial) {
         <label><input type="radio" name="metodo" value="efectivo" checked> Efectivo</label>
         <label><input type="radio" name="metodo" value="nequi"> Nequi</label>
       </div>
-      <p class="centro"><span class="muted">Precio</span><br><span class="precio" id="precio"></span></p>
-      <button class="btn">Pedir moto</button>
+      <div class="caja-precio"><span><b>Precio</b><br><span class="muted">fijo por zona</span></span><span class="precio" id="precio"></span></div>
+      <button class="btn cta">Pedir moto</button>
     </form>
     ${historial.length ? `<h3>Tus últimas carreras</h3>${historial.map((c) => `
       <div class="tarjeta"><div class="fila"><span>${esc(c.destino)}</span><span class="num">${pesos(c.precio)}</span></div>
@@ -168,18 +179,19 @@ function pintarCarreraCliente(c) {
   const a = st.ajustes || {};
   const cond = c.conductor;
   $app.innerHTML = `
-    <div class="tarjeta">
-      <span class="chip ${c.estado === 'buscando' ? 'gris pulso' : ''}">${ESTADOS[c.estado]}</span>
+    <div class="tarjeta destacada">
+      <span class="chip ${c.estado === 'buscando' ? 'amarillo pulso' : ''}">${ESTADOS[c.estado]}</span>
       <h2>${esc(c.destino)}</h2>
       <p class="muted">Recogida: ${esc(c.recogida)}${c.nota ? `<br>Destino: ${esc(c.nota)}` : ''}</p>
       <p><span class="precio">${pesos(c.precio)}</span> · ${c.metodo === 'nequi' ? 'Nequi' : 'Efectivo'}</p>
-      ${c.estado === 'buscando' ? `<p class="muted">Avisamos a los conductores en línea. Espera un momento…</p>` : ''}
+      ${c.estado === 'buscando' ? `<div class="buscando"><img src="logo.svg" alt=""><p class="muted">Avisamos a los conductores en línea. Espera un momento…</p></div>` : ''}
       ${cond ? `
         <h3>Tu conductor</h3>
-        <p><strong>${esc(cond.nombre)}</strong><br>Placa <strong>${esc(cond.placa || '—')}</strong></p>
-        <div class="fila">
-          <a class="btn-chico" style="text-align:center;text-decoration:none;border-radius:10px" href="tel:${esc(soloDigitos(cond.telefono))}">Llamar</a>
-          <a class="btn-chico sec" style="text-align:center;text-decoration:none;border-radius:10px" target="_blank" rel="noopener" href="${esc(wa(cond.telefono, 'Hola, soy ' + st.perfil.nombre + ', te pedí la carrera.'))}">WhatsApp</a>
+        <div class="conductor"><div class="avatar">${esc((cond.nombre || '?').trim()[0].toUpperCase())}</div>
+          <div><strong>${esc(cond.nombre)}</strong><br><span class="placa">${esc(cond.placa || '—')}</span></div></div>
+        <div class="fila" style="margin-top:10px">
+          <a class="btn-chico" href="tel:${esc(soloDigitos(cond.telefono))}">Llamar</a>
+          <a class="btn-chico wa" target="_blank" rel="noopener" href="${esc(wa(cond.telefono, 'Hola, soy ' + st.perfil.nombre + ', te pedí la carrera.'))}">WhatsApp</a>
         </div>` : ''}
       ${c.metodo === 'nequi' ? `
         <h3>Pago por Nequi</h3>
@@ -225,20 +237,20 @@ function vistaConductor() {
 function pintarConductor(yo, actual, lista, saldo) {
   const s = saldo?.saldo || 0;
   $app.innerHTML = `
-    <div class="tarjeta interruptor">
+    <div class="tarjeta interruptor ${yo.en_linea ? 'on' : ''}">
       <div><strong>${yo.en_linea ? 'En línea' : 'Fuera de línea'}</strong><br><span class="muted">${yo.en_linea ? 'Recibes solicitudes' : 'No recibes solicitudes'}</span></div>
       <button class="btn-chico ${yo.en_linea ? 'sec' : ''}" id="linea">${yo.en_linea ? 'Desconectarme' : 'Conectarme'}</button>
     </div>
     ${actual ? `
-      <div class="tarjeta">
+      <div class="tarjeta destacada">
         <span class="chip">${ESTADOS[actual.estado]}</span>
         <h2>${esc(actual.destino)} · ${pesos(actual.precio)}</h2>
         <p>Recoger en: <strong>${esc(actual.recogida)}</strong>${actual.nota ? `<br>Destino: ${esc(actual.nota)}` : ''}</p>
         <p>Cliente: <strong>${esc(actual.cliente?.nombre || '')}</strong><br>
           Pago: <strong>${actual.metodo === 'nequi' ? 'Nequi (no le cobres en efectivo)' : 'Efectivo, cóbrale ' + pesos(actual.precio)}</strong></p>
         <div class="fila">
-          <a class="btn-chico" style="text-align:center;text-decoration:none;border-radius:10px" href="tel:${esc(soloDigitos(actual.cliente?.telefono))}">Llamar</a>
-          <a class="btn-chico sec" style="text-align:center;text-decoration:none;border-radius:10px" target="_blank" rel="noopener" href="${esc(wa(actual.cliente?.telefono, 'Hola, soy ' + yo.nombre + ', tu conductor. Voy por ti.'))}">WhatsApp</a>
+          <a class="btn-chico" href="tel:${esc(soloDigitos(actual.cliente?.telefono))}">Llamar</a>
+          <a class="btn-chico wa" target="_blank" rel="noopener" href="${esc(wa(actual.cliente?.telefono, 'Hola, soy ' + yo.nombre + ', tu conductor. Voy por ti.'))}">WhatsApp</a>
         </div>
         ${actual.estado === 'aceptada' ? '<button class="btn" data-estado="en_camino">Ya recogí al cliente</button>' : ''}
         <button class="btn" data-estado="terminada">Terminar carrera</button>
@@ -247,10 +259,10 @@ function pintarConductor(yo, actual, lista, saldo) {
       <h3>Solicitudes (${lista.length})</h3>
       ${lista.length ? lista.map((c) => `
         <div class="tarjeta">
-          <div class="fila"><strong>${esc(c.destino)}</strong><span class="num precio" style="font-size:1.3rem">${pesos(c.precio)}</span></div>
+          <div class="fila"><strong>${esc(c.destino)}</strong><span class="num precio" style="font-size:1.6rem;flex:none">${pesos(c.precio)}</span></div>
           <p>Recoger en: ${esc(c.recogida)}${c.nota ? `<br>Destino: ${esc(c.nota)}` : ''}</p>
           <span class="muted">${c.metodo === 'nequi' ? 'Paga por Nequi' : 'Paga en efectivo'} · ${hora(c.creada)}</span>
-          <button class="btn" data-aceptar="${c.id}">Aceptar</button>
+          <button class="btn cta" data-aceptar="${c.id}">Aceptar</button>
         </div>`).join('') : '<p class="muted centro pulso">Esperando solicitudes…</p>'}` : ''}
     <div class="tarjeta">
       <h3 style="margin-top:0">Mis cuentas</h3>
@@ -298,7 +310,11 @@ function adminCarreras() {
       <td>${esc(c.conductor?.nombre || '—')}</td><td class="num">${pesos(c.precio)}<br><span class="muted">${c.metodo}</span></td>
       <td><span class="chip ${c.estado === 'cancelada' ? 'rojo' : c.estado === 'terminada' ? '' : 'gris'}">${ESTADOS[c.estado]}</span></td></tr>`;
     $panel().innerHTML = `
-      <div class="tarjeta"><strong>Hoy:</strong> ${term.length} carreras terminadas · ${pesos(term.reduce((s, c) => s + c.precio, 0))} movidos · comisión ${pesos(term.reduce((s, c) => s + c.comision, 0))}</div>
+      <div class="resumen">
+        <div><b>${term.length}</b><span>carreras hoy</span></div>
+        <div><b>${pesos(term.reduce((s, c) => s + c.precio, 0))}</b><span>movidos hoy</span></div>
+        <div><b>${pesos(term.reduce((s, c) => s + c.comision, 0))}</b><span>comisión hoy</span></div>
+      </div>
       <h3>Pagos Nequi por confirmar (${porConfirmar.length})</h3>
       ${porConfirmar.length ? porConfirmar.map((c) => `
         <div class="tarjeta"><div class="fila"><span>${esc(c.cliente?.nombre)} · ${esc(c.cliente?.telefono)}</span><strong class="num">${pesos(c.precio)}</strong></div>
@@ -400,7 +416,7 @@ function adminAjustes() {
     const { error } = await sb.from('ajustes').update(cambios).eq('id', 1);
     if (error) return aviso(errorTexto(error), true);
     st.ajustes = { ...a, ...cambios };
-    document.getElementById('titulo-app').textContent = cambios.nombre_app;
+    document.title = cambios.nombre_app || 'Motorratón Santa Elena';
     aviso('Ajustes guardados');
   };
 }

@@ -1,0 +1,12 @@
+{
+  "name": "Motorratón Santa Elena",
+  "short_name": "Motorratón",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbf6ea",
+  "theme_color": "#0b6e4f",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

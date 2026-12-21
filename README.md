@@ -1,4 +1,4 @@
-# MotoPiloto — prueba piloto (nombre provisional)
+# Motorratón Santa Elena — prueba piloto
 
 App web para conectar conductores de moto con clientes en Santa Elena (Valle del Cauca).
 Funciona en el navegador del celular, sin instalar nada. Sin GPS: el cliente escribe dónde lo
