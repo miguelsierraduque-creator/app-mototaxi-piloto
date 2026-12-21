@@ -197,3 +197,5 @@ a.btn, .btn-enlace { display: flex; align-items: center; justify-content: center
 .btn svg, a.btn svg { width: 20px; height: 20px; flex: none; }
 .pestanas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 480px) { .pestanas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.portada img { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 12px 30px rgba(0,0,0,.35); }
+.marca img { border-radius: 10px; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }

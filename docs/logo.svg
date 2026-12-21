@@ -1,36 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Motorratón">
-  <circle cx="60" cy="60" r="58" fill="#ffb703"/>
-  <g stroke="#10231c" stroke-linecap="round" stroke-width="4">
-    <line x1="10" y1="52" x2="26" y2="52"/>
-    <line x1="6" y1="62" x2="22" y2="62"/>
-    <line x1="12" y1="72" x2="24" y2="72"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Motorratón">
+  <rect width="100" height="100" rx="24" fill="#0e1512"/>
+  <g transform="translate(14 14) scale(.72)">
+    <path d="M22 78 V46 a14 14 0 0 1 28 0 V78 M50 46 a14 14 0 0 1 28 0 V78" fill="none" stroke="#ffc23d" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="22" cy="24" r="7" fill="#ffc23d"/>
+    <circle cx="78" cy="24" r="7" fill="#ffc23d"/>
   </g>
-  <!-- cola -->
-  <path d="M44 63 C32 64 28 56 34 50" fill="none" stroke="#0b6e4f" stroke-width="4" stroke-linecap="round"/>
-  <!-- moto -->
-  <g fill="none" stroke="#10231c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="36" cy="86" r="13"/>
-    <circle cx="90" cy="86" r="13"/>
-    <path d="M36 86 L50 70 L78 70 L90 86"/>
-    <path d="M78 70 L73 52 L84 49"/>
-  </g>
-  <circle cx="36" cy="86" r="4" fill="#10231c"/>
-  <circle cx="90" cy="86" r="4" fill="#10231c"/>
-  <path d="M44 68 L82 68 L76 84 L52 86 Z" fill="#e63946" stroke="#10231c" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="56" y="76" width="14" height="10" rx="2" fill="#10231c"/>
-  <path d="M84 49 L94 54" stroke="#10231c" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="96" cy="58" r="4" fill="#fff" stroke="#10231c" stroke-width="2"/>
-  <!-- ratón -->
-  <ellipse cx="58" cy="58" rx="15" ry="12" fill="#0b6e4f"/>
-  <path d="M66 58 L80 51" stroke="#0b6e4f" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="66" cy="29" r="9" fill="#0b6e4f"/>
-  <circle cx="66" cy="29" r="5" fill="#ffc8d0"/>
-  <circle cx="72" cy="42" r="13" fill="#0b6e4f"/>
-  <path d="M60 37 A13 13 0 0 1 84 36 L84 38 L60 39 Z" fill="#e63946"/>
-  <circle cx="79" cy="27" r="7" fill="#0b6e4f"/>
-  <circle cx="79" cy="27" r="3.6" fill="#ffc8d0"/>
-  <ellipse cx="85" cy="46" rx="5" ry="4" fill="#0b6e4f"/>
-  <circle cx="89" cy="46" r="2.6" fill="#e63946"/>
-  <circle cx="77" cy="43" r="2.4" fill="#fff"/>
-  <circle cx="77.6" cy="43.4" r="1.2" fill="#10231c"/>
 </svg>

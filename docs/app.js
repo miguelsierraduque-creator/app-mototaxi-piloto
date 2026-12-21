@@ -205,7 +205,7 @@ function vistaEntrar(modo = 'entrar') {
     <section class="portada">
       <div class="portada-cont">
         <h1>Tu moto en <span>Santa Elena</span>, en minutos.</h1>
-        <img src="logo.svg" alt="Logo de Motorratón: ratón con casco en moto" width="116" height="116">
+        <img src="logo.svg" alt="Logo de Motorratón" width="116" height="116">
       </div>
       <p>Pide desde el celular y te recoge un conductor del pueblo, a cualquier barrio o vereda.</p>
     </section>
