@@ -25,6 +25,16 @@ const ESTADOS = { buscando: 'Buscando conductor', aceptada: 'Conductor en camino
 const ESTADOS_COND = { aceptada: 'Ve a recoger al cliente', en_camino: 'Llevando al cliente' };
 const PASOS = ['buscando', 'aceptada', 'en_camino', 'terminada'];
 
+const ICONO = {
+  escudo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+  precio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+  compartir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+  pago: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>',
+  tel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 01-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1121 11.5z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-1.2 3 1.2 3-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6 1.2-3-1.2-3 2.8-1.6.9-3.1 3.2.3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+};
+
 const guardado = {
   leer(k, d) { try { return JSON.parse(localStorage.getItem('mr_' + k)) ?? d; } catch { return d; } },
   poner(k, v) { try { localStorage.setItem('mr_' + k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } },
@@ -193,16 +203,18 @@ function vistaEntrar(modo = 'entrar') {
   const reg = modo === 'registro';
   $app.innerHTML = `
     <section class="portada">
-      <img src="logo.svg" alt="Ratón en moto, logo de Motorratón" width="220" height="220">
-      <h1>Motorratón</h1>
-      <span class="lugar">Santa Elena</span>
-      <p>Pide tu moto y llega rápido a donde vayas en el pueblo y las veredas.</p>
+      <div class="portada-cont">
+        <h1>Tu moto en <span>Santa Elena</span>, en minutos.</h1>
+        <img src="logo.svg" alt="Logo de Motorratón: ratón con casco en moto" width="116" height="116">
+      </div>
+      <p>Pide desde el celular y te recoge un conductor del pueblo, a cualquier barrio o vereda.</p>
     </section>
-    <div class="ventajas">
-      <div><b>Rápido</b>conductores del pueblo</div>
-      <div><b>Precio fijo</b>lo ves antes de pedir</div>
-      <div><b>Efectivo</b>o Nequi</div>
-    </div>
+    <ul class="confianza">
+      <li>${ICONO.escudo}<div><b>Conductores verificados</b><span>Revisamos identidad, moto y placa de cada uno</span></div></li>
+      <li>${ICONO.precio}<div><b>Precio fijo antes de pedir</b><span>Sin regateos ni sorpresas al llegar</span></div></li>
+      <li>${ICONO.compartir}<div><b>Viaje compartido con tu familia</b><span>Envía por WhatsApp con quién vas y para dónde</span></div></li>
+      <li>${ICONO.pago}<div><b>Efectivo o Nequi</b><span>Tú eliges cómo pagar</span></div></li>
+    </ul>
     <div class="tarjeta destacada">
       <h2>${reg ? 'Crear cuenta' : 'Entrar'}</h2>
       <form id="f" novalidate>
@@ -221,7 +233,8 @@ function vistaEntrar(modo = 'entrar') {
       </form>
       <p class="centro"><button class="enlace" id="cambiar">${reg ? 'Ya tengo cuenta, entrar' : 'No tengo cuenta, registrarme'}</button></p>
       ${reg ? '' : '<p class="centro muted">¿Olvidaste tu PIN? Pídele al administrador de Motorratón que te lo restablezca.</p>'}
-    </div>`;
+    </div>
+    <p class="ley">Motorratón Santa Elena · Valle del Cauca, Colombia<br>Tus datos se tratan conforme a la Ley 1581 de 2012.</p>`;
   document.getElementById('cambiar').onclick = () => vistaEntrar(reg ? 'entrar' : 'registro');
   const f = document.getElementById('f');
   if (reg) f.querySelectorAll('[name=rol]').forEach((r) => (r.onchange = () => (document.getElementById('placa').hidden = f.rol.value !== 'conductor')));
@@ -356,7 +369,7 @@ async function pintarCarreraCliente(c) {
       <p class="muted">Recogida: ${esc(c.recogida)}${c.nota ? `<br>Destino: ${esc(c.nota)}` : ''}</p>
       <div class="caja-precio"><span><b>${c.metodo === 'nequi' ? 'Pagas por Nequi' : 'Pagas en efectivo'}</b><br><span class="muted">al ${c.metodo === 'nequi' ? 'número de la app' : 'conductor'}</span></span><span class="precio">${pesos(c.precio)}</span></div>
       ${c.estado === 'buscando' ? `
-        <div class="buscando"><img src="logo.svg" alt="">
+        <div class="buscando"><div class="radar"><img src="logo.svg" alt=""></div>
           <p><strong>Buscando conductor</strong> · <span id="reloj">${transcurrido(c.creada)}</span></p>
           <p class="muted">Avisamos a los conductores en línea. Te sonará el celular cuando uno acepte.${c.metodo === 'nequi' ? ' Cuando te asignen conductor te mostramos cómo pagar por Nequi.' : ''}</p>
           <p class="nota-espera" id="espera-larga" ${minutos < ESPERA_LARGA_MIN ? 'hidden' : ''}>Nadie ha aceptado todavía. Puedes seguir esperando o cancelar y volver a pedir en un rato.</p>
@@ -364,13 +377,13 @@ async function pintarCarreraCliente(c) {
       ${cond ? `
         <h3>Tu conductor</h3>
         <div class="conductor"><div class="avatar">${inicial(cond.nombre)}</div>
-          <div><strong>${esc(cond.nombre)}</strong> <span class="placa">${esc(cond.placa || '—')}</span><br>${estrellasTxt(rep)}</div></div>
+          <div><strong>${esc(cond.nombre)}</strong> <span class="placa">${esc(cond.placa || '—')}</span><br>${estrellasTxt(rep)} · <span class="verificado">${ICONO.check} Verificado</span></div></div>
         <p class="muted">Antes de subirte, confirma que la placa sea la misma.</p>
         <div class="fila">
-          <a class="btn-chico" href="tel:${esc(soloDigitos(cond.telefono))}">Llamar</a>
-          <a class="btn-chico wa" target="_blank" rel="noopener" href="${esc(wa(cond.telefono, 'Hola, soy ' + st.perfil.nombre + ', te pedí la carrera en Motorratón.'))}">WhatsApp</a>
+          <a class="btn-chico" href="tel:${esc(soloDigitos(cond.telefono))}">${ICONO.tel} Llamar</a>
+          <a class="btn-chico wa" target="_blank" rel="noopener" href="${esc(wa(cond.telefono, 'Hola, soy ' + st.perfil.nombre + ', te pedí la carrera en Motorratón.'))}">${ICONO.chat} WhatsApp</a>
         </div>
-        <a class="btn sec btn-enlace" target="_blank" rel="noopener" href="${esc(waLibre(textoViaje))}">Compartir mi viaje con un familiar</a>` : ''}
+        <a class="btn sec btn-enlace" target="_blank" rel="noopener" href="${esc(waLibre(textoViaje))}">${ICONO.compartir} Compartir mi viaje con un familiar</a>` : ''}
       ${c.metodo === 'nequi' && c.estado !== 'buscando' ? `
         <h3>Pago por Nequi</h3>
         ${c.pago_confirmado ? '<p><span class="chip">Pago recibido. ¡Gracias!</span></p>' : c.cliente_dice_pago
@@ -479,8 +492,8 @@ function pintarConductor(yo, actual, lista, saldo, hoy) {
         <div class="caja-precio"><span><b>${actual.metodo === 'nequi' ? 'Paga por Nequi a la app' : 'Cobra en efectivo'}</b><br><span class="muted">${actual.metodo === 'nequi' ? 'No le cobres. Te llega en tu liquidación.' : 'Recibe el dinero al llegar'}</span></span><span class="precio">${pesos(actual.precio)}</span></div>
         ${actual.metodo === 'nequi' ? `<p class="estado-pago ${actual.pago_confirmado ? 'ok' : ''}">${actual.pago_confirmado ? '✓ Pago Nequi recibido por la app' : actual.cliente_dice_pago ? 'El cliente dice que ya pagó. El administrador lo está confirmando.' : 'El cliente todavía no ha pagado por Nequi.'}</p>` : ''}
         <div class="fila" style="margin-top:12px">
-          <a class="btn-chico" href="tel:${esc(soloDigitos(actual.cliente?.telefono))}">Llamar</a>
-          <a class="btn-chico wa" target="_blank" rel="noopener" href="${esc(wa(actual.cliente?.telefono, 'Hola, soy ' + yo.nombre + ', tu conductor de Motorratón. Voy por ti.'))}">WhatsApp</a>
+          <a class="btn-chico" href="tel:${esc(soloDigitos(actual.cliente?.telefono))}">${ICONO.tel} Llamar</a>
+          <a class="btn-chico wa" target="_blank" rel="noopener" href="${esc(wa(actual.cliente?.telefono, 'Hola, soy ' + yo.nombre + ', tu conductor de Motorratón. Voy por ti.'))}">${ICONO.chat} WhatsApp</a>
         </div>
         ${actual.estado === 'aceptada' ? '<button class="btn cta" data-estado="en_camino">Ya recogí al cliente</button>' : '<button class="btn cta" data-estado="terminada">Llegamos: terminar carrera</button>'}
         <button class="btn peligro" data-estado="cancelada">Soltar carrera</button>
@@ -614,6 +627,7 @@ async function adminConductores() {
       </div>`).join('') || '<p class="muted">Aún no hay conductores. Invítalos con el botón de arriba.</p>'}`;
   $panel().querySelectorAll('[data-activar]').forEach((b) => (b.onclick = async () => {
     const activo = b.dataset.valor === 'true';
+    if (activo && !confirm('¿Ya revisaste su cédula, licencia de conducción, SOAT y que la placa coincida? La app le muestra a los clientes que es un conductor verificado.')) return;
     const cambios = activo ? { activo } : { activo, en_linea: false };
     const { error } = await sb.from('perfiles').update(cambios).eq('id', b.dataset.activar);
     if (error) aviso(errorTexto(error), true); else { aviso(activo ? 'Conductor aprobado' : 'Conductor desactivado'); adminConductores(); }
