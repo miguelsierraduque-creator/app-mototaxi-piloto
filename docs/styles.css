@@ -164,3 +164,16 @@ label.check summary { color: var(--verde); font-weight: 800; cursor: pointer; }
 .caja-precio .precio { font-size: clamp(1.6rem, 8vw, 2.2rem); }
 a.btn { border-radius: 14px; }
 .scroll table { min-width: 520px; }
+/* ---------- chat ---------- */
+.chat { margin-top: 18px; border-top: 2px dashed var(--borde); padding-top: 4px; }
+.chat-lista { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; background: var(--fondo);
+  border-radius: 14px; padding: 10px; }
+.burbuja { align-self: flex-start; max-width: 80%; background: #fff; border: 1px solid var(--borde); border-radius: 14px 14px 14px 4px;
+  padding: 8px 12px; overflow-wrap: anywhere; }
+.burbuja.mia { align-self: flex-end; background: var(--verde); color: #fff; border-color: var(--verde); border-radius: 14px 14px 4px 14px; }
+.burbuja span { display: block; font-size: .72rem; opacity: .7; margin-top: 2px; text-align: right; }
+.chat-form { display: flex; gap: 8px; margin-top: 10px; }
+.chat-form input { flex: 1; }
+.chat-form button { flex: none; }
+.estado-pago { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #fde3e5; font-weight: 700; font-size: .95rem; }
+.estado-pago.ok { background: var(--verde-claro); color: var(--verde); }

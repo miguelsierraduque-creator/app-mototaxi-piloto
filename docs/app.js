@@ -103,6 +103,62 @@ const pieSoporte = () => st.ajustes?.whatsapp_soporte
   ? `<p class="centro muted pie">¿Algún problema? <a target="_blank" rel="noopener" href="${esc(wa(st.ajustes.whatsapp_soporte, 'Hola, necesito ayuda con Motorratón.'))}">Escríbenos por WhatsApp</a></p>` : '';
 const estrellasTxt = (r) => r && r.calificaciones > 0 ? `<span class="estrellas">★ ${String(r.promedio).replace('.', ',')}</span> <span class="muted">(${r.calificaciones})</span>` : '<span class="muted">Conductor nuevo</span>';
 
+// ---------- chat de la carrera ----------
+const RAPIDOS = {
+  cliente: ['Ya voy saliendo', 'Estoy afuera', '¿Dónde vienes?', 'Espérame un momento'],
+  conductor: ['Voy en camino', 'Ya llegué, estoy afuera', '¿Dónde estás exactamente?', 'Llego en 5 minutos'],
+};
+const chatHTML = (rol) => `
+  <section class="chat" id="chat" hidden>
+    <h3>Chat</h3>
+    <div class="chat-lista" id="chat-lista" aria-live="polite"><p class="muted centro">Escribe un mensaje si necesitas ponerte de acuerdo.</p></div>
+    <div class="chips">${RAPIDOS[rol].map((t) => `<button type="button" class="chip-btn" data-rapido="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <form class="chat-form" id="chat-form">
+      <input id="chat-texto" maxlength="500" placeholder="Escribe un mensaje" autocomplete="off" aria-label="Mensaje">
+      <button class="btn-chico" type="submit">Enviar</button>
+    </form>
+  </section>`;
+function activarChat(carreraId) {
+  if (st.chat?.carreraId !== carreraId) st.chat = { carreraId, firma: '', ultimo: 0 };
+  const form = document.getElementById('chat-form');
+  if (!form) return;
+  st.chat.firma = ''; // la sección se acaba de pintar: volver a llenarla
+  const enviar = async (texto) => {
+    texto = texto.trim();
+    if (!texto) return;
+    const { error } = await sb.from('mensajes').insert({ carrera_id: carreraId, texto });
+    if (error) return aviso(errorTexto(error), true);
+    actualizarChat(carreraId);
+  };
+  form.onsubmit = async (ev) => { ev.preventDefault(); const i = document.getElementById('chat-texto'); const t = i.value; i.value = ''; await enviar(t); };
+  form.parentElement.querySelectorAll('[data-rapido]').forEach((b) => (b.onclick = () => enviar(b.dataset.rapido)));
+  actualizarChat(carreraId);
+}
+async function actualizarChat(carreraId) {
+  const caja = document.getElementById('chat'), lista = document.getElementById('chat-lista');
+  if (!caja || !lista) return;
+  const { data, error } = await sb.from('mensajes').select('id, autor_id, texto, creado').eq('carrera_id', carreraId).order('id').limit(200);
+  if (error) { caja.hidden = true; return; } // la base aún no tiene el chat
+  caja.hidden = false;
+  const msgs = data || [];
+  const firma = msgs.map((m) => m.id).join(',');
+  if (firma === st.chat?.firma) return;
+  const ultimo = msgs.at(-1);
+  if (st.chat && st.chat.firma !== '' && ultimo && ultimo.id > st.chat.ultimo && ultimo.autor_id !== st.perfil.id) { bip(1); avisarEnTitulo('Nuevo mensaje'); }
+  if (st.chat) { st.chat.firma = firma; st.chat.ultimo = ultimo?.id || 0; }
+  if (!msgs.length) return;
+  lista.innerHTML = msgs.map((m) => `<div class="burbuja ${m.autor_id === st.perfil.id ? 'mia' : ''}">${esc(m.texto)}<span>${soloHora(m.creado)}</span></div>`).join('');
+  lista.scrollTop = lista.scrollHeight;
+}
+// Al repintar la pantalla, conservar lo que la persona estaba escribiendo en el chat.
+function repintar(html) {
+  const t = document.getElementById('chat-texto'), valor = t?.value, foco = document.activeElement === t;
+  $app.innerHTML = html;
+  const n = document.getElementById('chat-texto');
+  if (n && valor) n.value = valor;
+  if (n && foco) n.focus();
+}
+
 // ---------- arranque ----------
 async function iniciar() {
   document.getElementById('btn-salir').onclick = async () => {
@@ -212,6 +268,7 @@ function vistaCliente() {
     if (reloj && activa) reloj.textContent = transcurrido(activa.creada);
     const lenta = document.getElementById('espera-larga');
     if (lenta && activa) lenta.hidden = (Date.now() - new Date(activa.creada)) / 6e4 < ESPERA_LARGA_MIN;
+    if (activa && activa.conductor_id) actualizarChat(activa.id);
 
     const firma = JSON.stringify([activa || null, porCalificar?.id, lista.map((c) => c.id + c.estado)]);
     if (firma === st.firma) return;
@@ -291,7 +348,7 @@ async function pintarCarreraCliente(c) {
   const rep = cond ? (await rpcSilencioso('reputacion_conductor', { p_conductor: c.conductor_id }))?.[0] : null;
   const minutos = (Date.now() - new Date(c.creada)) / 6e4;
   const textoViaje = cond ? `Voy en Motorratón con ${cond.nombre}, moto placa ${cond.placa || 'sin placa'}. Me recogió en: ${c.recogida}. Voy para: ${c.destino}${c.nota ? ' (' + c.nota + ')' : ''}.` : '';
-  $app.innerHTML = `
+  repintar(`
     ${pasos(c.estado)}
     <div class="tarjeta destacada">
       <span class="chip ${c.estado === 'buscando' ? 'amarillo pulso' : ''}">${ESTADOS[c.estado]}</span>
@@ -321,9 +378,11 @@ async function pintarCarreraCliente(c) {
           : `<p>Envía <strong>${pesos(c.precio)}</strong> al Nequi${a.nequi_titular ? ` de <strong>${esc(a.nequi_titular)}</strong>` : ''}:</p>
              <div class="nequi"><span>${esc(a.nequi_numero || 'pendiente')}</span>${a.nequi_numero ? '<button class="btn-chico sec" id="copiar-nequi" type="button">Copiar</button>' : ''}</div>
              <button class="btn sec" id="pague">Ya pagué</button>`}` : ''}
+      ${cond ? chatHTML('cliente') : ''}
       ${['buscando', 'aceptada'].includes(c.estado) ? '<button class="btn peligro" id="cancelar">Cancelar carrera</button>' : ''}
     </div>
-    ${pieSoporte()}`;
+    ${pieSoporte()}`);
+  if (cond) activarChat(c.id);
   document.getElementById('copiar-nequi')?.addEventListener('click', () => copiar(soloDigitos(a.nequi_numero), 'Número de Nequi copiado'));
   document.getElementById('pague')?.addEventListener('click', async () => { if (await rpc('marcar_pagado_nequi', { p_id: c.id })) { aviso('Gracias, lo verificamos.'); vistaCliente(); } });
   document.getElementById('cancelar')?.addEventListener('click', async () => {
@@ -385,6 +444,7 @@ function vistaConductor() {
     ]);
     const actual = mias.data?.[0], lista = libres.data || [];
     pantallaEncendida(yo.en_linea);
+    if (actual) actualizarChat(actual.id);
     const firma = JSON.stringify([yo.en_linea, actual, lista.map((c) => c.id), saldo.data, hoy.data?.length]);
     if (firma === st.firma) return;
     const nuevas = lista.filter((c) => !st.vistas.has(c.id));
@@ -398,7 +458,7 @@ function vistaConductor() {
 function pintarConductor(yo, actual, lista, saldo, hoy) {
   const s = saldo?.saldo || 0;
   const ganadoHoy = hoy.reduce((t, c) => t + c.precio - c.comision, 0);
-  $app.innerHTML = `
+  repintar(`
     <div class="tarjeta interruptor ${yo.en_linea ? 'on' : ''}">
       <div><strong class="grande">${yo.en_linea ? 'Estás en línea' : 'Estás desconectado'}</strong><br>
         <span class="muted">${yo.en_linea ? 'Te sonará el celular con cada solicitud. Deja esta pantalla abierta.' : 'Conéctate para recibir solicitudes.'}</span></div>
@@ -417,12 +477,14 @@ function pintarConductor(yo, actual, lista, saldo, hoy) {
         <p>Recoger en: <strong>${esc(actual.recogida)}</strong>${actual.nota ? `<br>Destino: <strong>${esc(actual.nota)}</strong>` : ''}</p>
         <div class="conductor"><div class="avatar">${inicial(actual.cliente?.nombre)}</div><div><strong>${esc(actual.cliente?.nombre || 'Cliente')}</strong><br><span class="muted">Cliente</span></div></div>
         <div class="caja-precio"><span><b>${actual.metodo === 'nequi' ? 'Paga por Nequi a la app' : 'Cobra en efectivo'}</b><br><span class="muted">${actual.metodo === 'nequi' ? 'No le cobres. Te llega en tu liquidación.' : 'Recibe el dinero al llegar'}</span></span><span class="precio">${pesos(actual.precio)}</span></div>
+        ${actual.metodo === 'nequi' ? `<p class="estado-pago ${actual.pago_confirmado ? 'ok' : ''}">${actual.pago_confirmado ? '✓ Pago Nequi recibido por la app' : actual.cliente_dice_pago ? 'El cliente dice que ya pagó. El administrador lo está confirmando.' : 'El cliente todavía no ha pagado por Nequi.'}</p>` : ''}
         <div class="fila" style="margin-top:12px">
           <a class="btn-chico" href="tel:${esc(soloDigitos(actual.cliente?.telefono))}">Llamar</a>
           <a class="btn-chico wa" target="_blank" rel="noopener" href="${esc(wa(actual.cliente?.telefono, 'Hola, soy ' + yo.nombre + ', tu conductor de Motorratón. Voy por ti.'))}">WhatsApp</a>
         </div>
         ${actual.estado === 'aceptada' ? '<button class="btn cta" data-estado="en_camino">Ya recogí al cliente</button>' : '<button class="btn cta" data-estado="terminada">Llegamos: terminar carrera</button>'}
         <button class="btn peligro" data-estado="cancelada">Soltar carrera</button>
+        ${chatHTML('conductor')}
       </div>` : yo.en_linea ? `
       <h3>Solicitudes ${lista.length ? `(${lista.length})` : ''}</h3>
       ${lista.length ? lista.map((c) => `
@@ -438,7 +500,8 @@ function pintarConductor(yo, actual, lista, saldo, hoy) {
       <p class="muted">Carreras terminadas: ${saldo?.carreras || 0} · Nequi a tu favor ${pesos(saldo?.nequi_a_favor)} · Comisión de efectivo ${pesos(saldo?.efectivo_debe)} · Ya liquidado ${pesos(saldo?.liquidado)}</p>
       ${s < 0 && st.ajustes?.nequi_numero ? `<p class="muted">Paga tu comisión al Nequi <strong>${esc(st.ajustes.nequi_numero)}</strong> y avísale al administrador.</p>` : ''}
     </div>
-    ${pieSoporte()}`;
+    ${pieSoporte()}`);
+  if (actual) activarChat(actual.id);
   document.getElementById('linea').onclick = async () => { if (await rpc('poner_en_linea', { p_en_linea: !yo.en_linea })) vistaConductor(); };
   $app.querySelectorAll('[data-aceptar]').forEach((b) => (b.onclick = async () => {
     b.disabled = true; b.textContent = 'Aceptando…';
